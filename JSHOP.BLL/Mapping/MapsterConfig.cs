@@ -27,7 +27,8 @@ namespace JSHOP.BLL.Mapping
                .Map(dest => dest.Description, src => src.Translations
                .Where(t => t.Language == CultureInfo.CurrentCulture.Name)
                 .Select(t => t.Description)
-                .FirstOrDefault());
+                .FirstOrDefault())
+                 .Map(dest => dest.MainImage, src  => $"/Uploads/{src.MainImage}");
         }
     }
 }
