@@ -19,7 +19,7 @@ namespace JSHOP.PL
 
             // Configure the HTTP request pipeline
             app.UseHttpsRedirection();
-
+            app.UseStaticFiles();
             app.UseRequestLocalization(
                 app.Services
                     .GetRequiredService<IOptions<RequestLocalizationOptions>>()

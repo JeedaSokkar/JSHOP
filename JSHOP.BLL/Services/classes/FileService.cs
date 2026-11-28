@@ -1,4 +1,5 @@
-﻿using JSHOP.BLL.Common.Results;
+﻿
+using JSHOP.BLL.Common.Results;
 using JSHOP.BLL.Services.Interfaces;
 using Microsoft.AspNetCore.Http;
 
@@ -14,7 +15,7 @@ namespace JSHOP.BLL.Services.Classes
             ".webp"
         };
 
-        private const long MaxFileSize = 5 * 1024 * 1024; // 5 MB
+        private const long MaxFileSize = 5 * 1024 * 1024;
 
         public async Task<Result<string>> UploadAsync(IFormFile file)
         {
@@ -47,6 +48,7 @@ namespace JSHOP.BLL.Services.Classes
 
                 var uploadPath = Path.Combine(
                     Directory.GetCurrentDirectory(),
+                    "wwwroot",
                     "Uploads"
                 );
 
@@ -54,7 +56,7 @@ namespace JSHOP.BLL.Services.Classes
 
                 var filePath = Path.Combine(uploadPath, fileName);
 
-                using (var stream = new FileStream(filePath, FileMode.Create))
+                using (var stream = System.IO.File.Create(filePath))
                 {
                     await file.CopyToAsync(stream);
                 }
