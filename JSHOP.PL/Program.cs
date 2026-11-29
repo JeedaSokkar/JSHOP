@@ -11,15 +11,17 @@ namespace JSHOP.PL
             var builder = WebApplication.CreateBuilder(args);
             MapsterConfig.RegisterMappings();
             // Add services to the container
+             builder.Services.AddApplicationServices(builder.Configuration);
+
             builder.Services.AddControllers();
             builder.Services.AddAuthorization();
-            builder.Services.AddApplicationServices(builder.Configuration);
 
             var app = builder.Build();
-
+            app.UseExceptionHandler();
             // Configure the HTTP request pipeline
             app.UseHttpsRedirection();
             app.UseStaticFiles();
+           
             app.UseRequestLocalization(
                 app.Services
                     .GetRequiredService<IOptions<RequestLocalizationOptions>>()

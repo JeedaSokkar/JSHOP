@@ -19,132 +19,85 @@ namespace JSHOP.BLL.Services.Classes
             _categoryRepository = categoryRepository;
         }
 
-        public async Task<Result<CategoryResponse>> CreateCategory(CategoryRequest request)
+        public async Task<Result<CategoryResponse>> CreateCategory(
+            CategoryRequest request)
         {
-            try
-            {
-                var category = request.Adapt<Category>();
+            var category = request.Adapt<Category>();
 
-                await _categoryRepository.CreateAsync(category);
+            await _categoryRepository.CreateAsync(category);
 
-                var response = category.Adapt<CategoryResponse>();
+            var response = category.Adapt<CategoryResponse>();
 
-                return Result<CategoryResponse>.Success(response);
-            }
-            catch (Exception)
-            {
-                return Result<CategoryResponse>.Failure(
-                    new Error(
-                        "CATEGORY_CREATE_FAILED",
-                        "An error occurred while creating the category."
-                    )
-                );
-            }
+            return Result<CategoryResponse>.Success(response);
         }
 
         public async Task<Result<List<CategoryResponse>>> GetAllCategories()
         {
-            try
-            {
-                var categories = await _categoryRepository.GetAllAsync(
-                    new string[]
-                    {
-                        nameof(Category.Translations),
-                        nameof(Category.CreatedBy)
-                    }
-                );
+            var categories = await _categoryRepository.GetAllAsync(
+                new string[]
+                {
+                    nameof(Category.Translations),
+                    nameof(Category.CreatedBy)
+                }
+            );
 
-                var response = categories.Adapt<List<CategoryResponse>>();
+            var response = categories.Adapt<List<CategoryResponse>>();
 
-                return Result<List<CategoryResponse>>.Success(response);
-            }
-            catch (Exception)
-            {
-                return Result<List<CategoryResponse>>.Failure(
-                    new Error(
-                        "CATEGORY_RETRIEVAL_FAILED",
-                        "An error occurred while retrieving categories."
-                    )
-                );
-            }
+            return Result<List<CategoryResponse>>.Success(response);
         }
 
         public async Task<Result<CategoryResponse>> GetCategory(
             Expression<Func<Category, bool>> filter)
         {
-            try
-            {
-                var category = await _categoryRepository.GetOne(
-                    filter,
-                    new string[] { nameof(Category.Translations) }
-                );
+            var category = await _categoryRepository.GetOne(
+                filter,
+                new string[] { nameof(Category.Translations) }
+            );
 
-                if (category == null)
-                {
-                    return Result<CategoryResponse>.Failure(
-                        new Error(
-                            "CATEGORY_NOT_FOUND",
-                            "The requested category was not found."
-                        )
-                    );
-                }
-
-                var response = category.Adapt<CategoryResponse>();
-
-                return Result<CategoryResponse>.Success(response);
-            }
-            catch (Exception)
+            if (category == null)
             {
                 return Result<CategoryResponse>.Failure(
                     new Error(
-                        "CATEGORY_RETRIEVAL_FAILED",
-                        "An error occurred while retrieving the category."
+                        "CATEGORY_NOT_FOUND",
+                        "The requested category was not found."
                     )
                 );
             }
+
+            var response = category.Adapt<CategoryResponse>();
+
+            return Result<CategoryResponse>.Success(response);
         }
 
         public async Task<Result> DeleteCategory(int id)
         {
-            try
+            var category = await _categoryRepository.GetOne(
+                c => c.Id == id
+            );
+
+            if (category == null)
             {
-                var category = await _categoryRepository.GetOne(
-                    c => c.Id == id
+                return Result.Failure(
+                    new Error(
+                        "CATEGORY_NOT_FOUND",
+                        "The requested category was not found."
+                    )
                 );
-
-                if (category == null)
-                {
-                    return Result.Failure(
-                        new Error(
-                            "CATEGORY_NOT_FOUND",
-                            "The requested category was not found."
-                        )
-                    );
-                }
-
-                var isDeleted = await _categoryRepository.DeleteAsync(category);
-
-                if (!isDeleted)
-                {
-                    return Result.Failure(
-                        new Error(
-                            "CATEGORY_DELETE_FAILED",
-                            "The category could not be deleted."
-                        )
-                    );
-                }
-
-                return Result.Success();
             }
-            catch (Exception)
+
+            var isDeleted = await _categoryRepository.DeleteAsync(category);
+
+            if (!isDeleted)
             {
                 return Result.Failure(
                     new Error(
                         "CATEGORY_DELETE_FAILED",
-                        "An error occurred while deleting the category."
+                        "The category could not be deleted."
                     )
                 );
             }
+
+            return Result.Success();
         }
     }
 }

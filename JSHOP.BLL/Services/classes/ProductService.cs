@@ -1,17 +1,12 @@
-﻿using JSHOP.BLL.Common.Results;
+﻿
+using JSHOP.BLL.Common.Results;
 using JSHOP.BLL.Services.Interfaces;
 using JSHOP.DAL.Dto.Request;
 using JSHOP.DAL.Dto.Response;
 using JSHOP.DAL.Models;
 using JSHOP.DAL.Repository;
 using Mapster;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Linq.Expressions;
-using System.Runtime.InteropServices.Marshalling;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace JSHOP.BLL.Services.classes
 {
@@ -20,12 +15,13 @@ namespace JSHOP.BLL.Services.classes
         private readonly IProductRepository _productRepository;
         private readonly IFileService _fileService;
 
-        public ProductService(IProductRepository productRepository, IFileService fileService)
+        public ProductService(
+            IProductRepository productRepository,
+            IFileService fileService)
         {
             _productRepository = productRepository;
             _fileService = fileService;
         }
-
 
         public async Task<Result<ProductResponse>> CreateProduct(ProductRequest request)
         {
@@ -51,139 +47,88 @@ namespace JSHOP.BLL.Services.classes
                 );
             }
 
-            try
-            {
-                var product = request.Adapt<Product>();
+            var product = request.Adapt<Product>();
 
-                product.MainImage = uploadResult.Data!;
+            product.MainImage = uploadResult.Data!;
 
-                await _productRepository.CreateAsync(product);
+            await _productRepository.CreateAsync(product);
 
-                return Result<ProductResponse>.Success(
-                    product.Adapt<ProductResponse>()
-                );
-            }
-            catch (Exception)
-            {
-                return Result<ProductResponse>.Failure(
-                    new Error(
-                        "PRODUCT_CREATE_FAILED",
-                        "Failed to create product."
-                    )
-                );
-            }
+            return Result<ProductResponse>.Success(
+                product.Adapt<ProductResponse>()
+            );
         }
 
         public async Task<Result<List<ProductResponse>>> GetAllProducts()
         {
-            try
-            {
-                var products = await _productRepository.GetAllAsync(
-                    new string[]
-                    {
-                        nameof(Product.Translations),
-                        nameof(Product.Category),
-                    }
-                );
+            var products = await _productRepository.GetAllAsync(
+                new string[]
+                {
+                    nameof(Product.Translations),
+                    nameof(Product.Category)
+                }
+            );
 
-                var response = products.Adapt<List<ProductResponse>>();
+            var response = products.Adapt<List<ProductResponse>>();
 
-                return Result<List<ProductResponse>>.Success(response);
-            }
-            catch (Exception)
-            {
-                return Result<List<ProductResponse>>.Failure(
-                    new Error(
-                        "PRODUCT_RETRIEVAL_FAILED",
-                        "An error occurred while retrieving products  ."
-                    )
-                );
-            }
+            return Result<List<ProductResponse>>.Success(response);
         }
 
         public async Task<Result<ProductResponse>> GetProduct(
             Expression<Func<Product, bool>> filter)
         {
-            try
-            {
-                var product = await _productRepository.GetOne(
-                    filter,
-                    new[]
-                    {
-                nameof(Product.Translations),
-                nameof(Product.Category)
-                    }
-                );
-
-                if (product == null)
+            var product = await _productRepository.GetOne(
+                filter,
+                new[]
                 {
-                    return Result<ProductResponse>.Failure(
-                        new Error(
-                            "PRODUCT_NOT_FOUND",
-                            "The requested product was not found."
-                        )
-                    );
+                    nameof(Product.Translations),
+                    nameof(Product.Category)
                 }
+            );
 
-                var response = product.Adapt<ProductResponse>();
-
-                return Result<ProductResponse>.Success(response);
-            }
-            catch (Exception ex)
+            if (product == null)
             {
-
                 return Result<ProductResponse>.Failure(
                     new Error(
-                        "PRODUCT_RETRIEVAL_FAILED",
-                        "An error occurred while retrieving the product."
+                        "PRODUCT_NOT_FOUND",
+                        "The requested product was not found."
                     )
                 );
             }
+
+            var response = product.Adapt<ProductResponse>();
+
+            return Result<ProductResponse>.Success(response);
         }
 
         public async Task<Result> DeleteProduct(int id)
         {
-            try
+            var product = await _productRepository.GetOne(
+                p => p.Id == id
+            );
+
+            if (product == null)
             {
-                var product = await _productRepository.GetOne(
-                    p => p.Id == id
+                return Result.Failure(
+                    new Error(
+                        "PRODUCT_NOT_FOUND",
+                        "The requested product was not found."
+                    )
                 );
-
-                if (product == null)
-                {
-                    return Result.Failure(
-                        new Error(
-                            "PRODUCT_NOT_FOUND",
-                            "The requested product was not found."
-                        )
-                    );
-                }
-
-                var isDeleted = await _productRepository.DeleteAsync(product);
-
-                if (!isDeleted)
-                {
-                    return Result.Failure(
-                        new Error(
-                            "PRODUCT_DELETE_FAILED",
-                            "The product could not be deleted."
-                        )
-                    );
-                }
-
-                return Result.Success();
             }
-            catch (Exception)
+
+            var isDeleted = await _productRepository.DeleteAsync(product);
+
+            if (!isDeleted)
             {
                 return Result.Failure(
                     new Error(
                         "PRODUCT_DELETE_FAILED",
-                        "An error occurred while deleting the product."
+                        "The product could not be deleted."
                     )
                 );
             }
+
+            return Result.Success();
         }
-
-
     }
 }

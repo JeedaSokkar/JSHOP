@@ -2,7 +2,6 @@
 using JSHOP.BLL.Services;
 using JSHOP.BLL.Services.classes;
 using JSHOP.BLL.Services.Classes;
-using JSHOP.BLL.Services.Classes;
 using JSHOP.BLL.Services.Interfaces;
 using JSHOP.DAL.Repository;
 using JSHOP.PL.Utils;
@@ -15,6 +14,8 @@ namespace JSHOP.PL.Extensions
             this IServiceCollection services,
             IConfiguration configuration)
         {
+            services.AddExceptionHandler<GlobalExceptionHandler>();
+
             services.AddDatabase(configuration);
             services.AddLocalizationServices();
 
@@ -32,6 +33,7 @@ namespace JSHOP.PL.Extensions
             services.AddScoped<IProductService,ProductService>();
 
             services.AddScoped<IFileService, FileService>();
+            services.AddProblemDetails();
 
             return services;
         }
